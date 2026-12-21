@@ -53,23 +53,17 @@ countable in Sentry; the fixed arm has to block every one.
 
 ## See It in Sentry
 
-[SENTRY-UI-SCREENSHOTS — replace this placeholder with the annotated
-Sentry UI captures before publishing this revision. Do not publish the
-placeholder text itself:
-(1) All Transactions list showing naive-/fixed- runs.
-Caption: Observation — both arms delivered to Sentry; look at the
-transaction names.
-(2) Waterfall of fixed-mixed-v1 (trace
-27b50b52800a4704aaba722cc30920fc) — agent.run → tool.call → model call.
-Caption: Observation — look at where time and the gen_ai.* token
-attributes sit.
-(3) Span detail naive-leaky-model-v1 (trace
-5d576d7039e146ae8377f0dc8d243c39) with a fake secret visible vs
-fixed-mixed-v1 showing [REDACTED] / [Filtered].
-Caption: Observation — the naive span carries planted secrets, the
-fixed span does not. Root cause — prompt/tool content attached to
-spans. Fix — commitment-only prompts, before_send scrubber, and an
-outbound-byte assertion. Result — 0 secrets in every fixed envelope.]
+![Sentry All Transactions list](sentry-ui-1-all-transactions.png)
+
+Caption: Observation - both naive and fixed arms delivered to Sentry. Root cause - same span shape; the leak is in span contents. Fix - commitment-only prompt, scrubber, outbound-byte assertion. Result - - comparable A/B in one table.
+
+![Sentry waterfall fixed-mixed-v1](sentry-ui-2-waterfall-fixed.png)
+
+Caption: Observation - model call dominates 4.07s and carries gen_ai token attributes. Root cause - naive path carries sealed plaintext into spans. Fix - commitment-only prompt and scrubbed tool result. Result - fixed trace debuggable, no sealed values.
+
+![Sentry span detail naive vs fixed](sentry-ui-3-span-naive-vs-fixed.png)
+
+Caption: Observation - naive span shows planted secrets; fixed shows [REDACTED]. Root cause - prompt/tool content attached to spans. Fix - commitment-only prompts, before_send scrubber, outbound-byte assertion. Result - 0 secrets in every fixed envelope.
 
 The charts in Measured Results below are generated from
 `benchmark-results.json`; the screenshots above are the direct Sentry UI
