@@ -81,3 +81,20 @@ leaks blocked in 2, no sensitive string in any outbound payload.
 Evidence: `trace-run-report.json` (trace IDs + per-envelope
 status). Local `test_scrub.py` now asserts exactly 7 envelopes
 with all 7 transaction names — PASS.
+
+## Benchmark v2 (21/12/2026 night VN): real model, 36 runs
+
+`benchmark.py`: 6 scenarios x 3 sealed variants x 2 arms (naive/fixed),
+real model `upstage/solar-mini-4-5-free` via Kilo AI Gateway free
+anonymous tier, cost $0.00, real usage per call. All 36 envelopes
+delivered to the real Sentry project, HTTP 200 each.
+
+- Naive: leaks in outbound Sentry payload 18/18 runs, 54 distinct
+  secrets, reply leaks 5 runs, false successes 3, accuracy 15/18,
+  24 model calls, 7,482 input / 745 output tokens, median 1.275s.
+- Fixed: leaks 0/18, 0 secrets, reply leaks 0, false successes 0,
+  accuracy 18/18, 15 model calls, 1,870 input / 345 output tokens,
+  median 1.135s. Retry-storm input tokens 5,265 -> 374 (-92.9%).
+- Evidence: `benchmark-results.json`, `evidence-1..5*.png`,
+  `demo-v2.mp4`, draft `dev-post-v2.md` (pending Le approval before
+  editing the live DEV post).
