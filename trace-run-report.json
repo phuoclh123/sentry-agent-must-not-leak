@@ -1,0 +1,128 @@
+{
+  "dsn_configured": true,
+  "cases": [
+    {
+      "case": "clean",
+      "output": "Score: novelty 8/10, feasibility 7/10, market 6/10.",
+      "tokens": [
+        6,
+        14
+      ],
+      "trace_id": "fc6d8f34553d4f7d9b62aad61cbbb47e"
+    },
+    {
+      "case": "leaky-tool",
+      "output": "Score: novelty 8/10, feasibility 7/10, market 6/10.",
+      "tokens": [
+        6,
+        14
+      ],
+      "trace_id": "a760b7feb4554e5eb9ccc16eb304c3ad"
+    },
+    {
+      "case": "leaky-model",
+      "output": "[output withheld: leak detected]",
+      "tokens": [
+        6,
+        28
+      ],
+      "trace_id": "004ce4faf8ed4ed6ac0ee901bff10016"
+    },
+    {
+      "case": "retry-naive",
+      "attempts": 3,
+      "input_tokens": 2700,
+      "outcome": "ok",
+      "trace_id": "0d312cdcc8104baebb6255919549c9ee"
+    },
+    {
+      "case": "retry-fixed",
+      "attempts": 3,
+      "input_tokens": 180,
+      "outcome": "ok",
+      "trace_id": "0f33711a46294095a6fafed2ab3944b6"
+    },
+    {
+      "case": "false-ok-naive",
+      "tool_status": "error",
+      "agent_reported": "ok: score issued",
+      "false_success": true,
+      "trace_id": "2fa0abdfe7c748f09f754b6f71ec1865"
+    },
+    {
+      "case": "false-ok-fixed",
+      "tool_status": "error",
+      "agent_reported": "degraded: tool failed, no score issued",
+      "false_success": false,
+      "trace_id": "c593e75db8ac465eb69fc2752ed73ae1"
+    }
+  ],
+  "flush_ok_per_case": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "envelopes_delivered": [
+    {
+      "transaction": "sealed-scorer:clean",
+      "http_status": 200
+    },
+    {
+      "transaction": "sealed-scorer:leaky-tool",
+      "http_status": 200
+    },
+    {
+      "transaction": "sealed-scorer:leaky-model",
+      "http_status": 200
+    },
+    {
+      "transaction": "sealed-scorer:retry-naive",
+      "http_status": 200
+    },
+    {
+      "transaction": "sealed-scorer:retry-fixed",
+      "http_status": 200
+    },
+    {
+      "transaction": "sealed-scorer:false-ok-naive",
+      "http_status": 200
+    },
+    {
+      "transaction": "sealed-scorer:false-ok-fixed",
+      "http_status": 200
+    }
+  ],
+  "trace_ids": [
+    "fc6d8f34553d4f7d9b62aad61cbbb47e",
+    "a760b7feb4554e5eb9ccc16eb304c3ad",
+    "004ce4faf8ed4ed6ac0ee901bff10016",
+    "0d312cdcc8104baebb6255919549c9ee",
+    "0f33711a46294095a6fafed2ab3944b6",
+    "2fa0abdfe7c748f09f754b6f71ec1865",
+    "c593e75db8ac465eb69fc2752ed73ae1"
+  ],
+  "payloads_checked_by_scrubber": 7,
+  "leaks_blocked": [
+    {
+      "event": "sealed-scorer:leaky-tool",
+      "redacted_count": 2,
+      "redacted_hashes": [
+        "0315b4020af3ecca",
+        "611848bb0862ac4f"
+      ]
+    },
+    {
+      "event": "sealed-scorer:leaky-model",
+      "redacted_count": 2,
+      "redacted_hashes": [
+        "611848bb0862ac4f",
+        "bad9d4c04d7e4400"
+      ]
+    }
+  ],
+  "sensitive_values": "fake/simulated only"
+}
