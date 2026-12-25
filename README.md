@@ -130,6 +130,6 @@ transactions on a slow ingest path. Evidence: `trace-run-report.json`,
 ## Limits
 
 One small free model, temperature 0, 3 variants per scenario, fake
-secrets by design; the assertion checks planted values, not
-transformed encodings. 18/18 is a controlled-benchmark result, not a
+secrets by design; the explicit guard checks registered values and common encodings (direct/case/base64/urlsafe/URL/hex/fragment>=12/numeric/nested/exception);
+unknown secrets, fragments <12, paraphrase/semantic leakage and split-across-payload leaks are out of scope. The demo video's numbers are still correct; only its on-screen wording says assertion, so it was not re-uploaded (see DEV update). 18/18 is a controlled-benchmark result, not a
 production accuracy claim.
