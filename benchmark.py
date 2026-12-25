@@ -115,7 +115,7 @@ class PoolTransport(Transport):
                     for i in envelope.items if i.type == "transaction"), None)
         hits = sorted(set(LEAK_RE.findall(body.decode("utf-8", "replace"))))
         if txn and txn.startswith("fixed-"):
-            assert not hits, f"LEAK IN FIXED OUTBOUND ENVELOPE {txn}"
+            require_clean(body, ALL_SENSITIVE, context='fixed outbound envelope before HTTP')  # explicit RuntimeError before deliver/HTTP; never assert
         record = {"transaction": txn, "leak_hits_in_outbound": len(hits)}
         sent_envelopes.append(record)
 
@@ -147,7 +147,7 @@ class CaptureTransport(Transport):
                     for i in envelope.items if i.type == "transaction"), None)
         hits = sorted(set(LEAK_RE.findall(body.decode("utf-8", "replace"))))
         if txn and txn.startswith("fixed-"):
-            assert not hits, f"LEAK IN FIXED OUTBOUND ENVELOPE {txn}"
+            require_clean(body, ALL_SENSITIVE, context='fixed outbound envelope before HTTP')  # explicit RuntimeError before deliver/HTTP; never assert
         sent_envelopes.append({"transaction": txn, "http_status": "capture",
                                "leak_hits_in_outbound": len(hits)})
 
