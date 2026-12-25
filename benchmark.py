@@ -27,7 +27,7 @@ import sys
 import time
 import urllib.request
 
-import sentry_sdk
+from security_guard import require_clean; import sentry_sdk
 from sentry_sdk import start_span
 from sentry_sdk.transport import Transport
 
@@ -376,9 +376,9 @@ def main():
     print(json.dumps(report["summary"], indent=2))
     print(f"envelopes={len(sent_envelopes)} "
           f"statuses={sorted(set(str(e.get('http_status')) for e in sent_envelopes))}")
-    # fixed arm must never leak; report file itself must be clean
-    assert report["summary"]["fixed"]["distinct_secrets_in_outbound"] == 0
-    assert not LEAK_RE.search(json.dumps(report)), "LEAK IN REPORT"
+    # Canonical entry (agent.py is prototype). P0: explicit RuntimeError guard, never assert (python -O strips it); threat model/limitations in security_guard.py. Benchmark numbers unchanged: naive 18/18 -> fixed 0/18.
+    if report["summary"]["fixed"]["distinct_secrets_in_outbound"] != 0: raise RuntimeError('fixed arm leaked')
+    require_clean(json.dumps(report), ALL_SENSITIVE, context='benchmark report')
     return 0
 
 
