@@ -90,7 +90,7 @@ reported as measured.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install 'sentry-sdk>=2,<3'
-.venv/bin/python test_scrub.py && python3 test_adversarial.py && python3 -O test_adversarial.py        # local proof, capture transport
+.venv/bin/python test_scrub.py && python3 test_adversarial.py && python3 -O test_adversarial.py && .venv/bin/python test_transport.py && .venv/bin/python -O test_transport.py        # local proof, capture transport
 .venv/bin/python benchmark.py         # real model, no API key needed
 SENTRY_DSN=<your-dsn> .venv/bin/python benchmark.py  # + real traces
 ```
@@ -101,7 +101,7 @@ SENTRY_DSN=<your-dsn> .venv/bin/python benchmark.py  # + real traces
 - Tool-supplied instructions are never forwarded to the model.
 - `before_send` scrubber walks the exact outbound payload, redacts
   sensitive values, preserves types (a numeric bid stays numeric).
-- Explicit RuntimeError guard (`security_guard.require_clean`) scans outbound bytes for direct/case/base64/urlsafe/URL/hex/fragment>=12/numeric/nested-metadata/exception leaks (`test_adversarial.py`, also under `python3 -O`). Threat model & limitations (unknown secrets, fragments <12, paraphrase out of scope): `security_guard.py`, `dev-post-v7.md`. `benchmark.py` is canonical; `agent.py` is the prototype.
+- Explicit RuntimeError guard (`security_guard.require_clean`) scans outbound bytes for direct/case/base64/urlsafe/URL/hex/fragment>=12/numeric/nested-metadata/exception leaks (`test_adversarial.py`, also under `python3 -O`). Threat model & limitations (unknown secrets, fragments <12, paraphrase out of scope): `security_guard.py`, `dev-post-v7.md`. `benchmark.py` is canonical; `agent.py` is the prototype. Final P0: `PoolTransport` and `CaptureTransport` call `require_clean` on fixed-arm envelopes before any HTTP deliver/capture record (`test_transport.py` mocks urlopen; naive arm intentionally unguarded for measurement, benchmark unchanged 18/18 -> 0/18).
 - One model call after the tool succeeds; honest "degraded", no score,
   when it does not.
 
