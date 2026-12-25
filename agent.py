@@ -17,7 +17,7 @@ import re
 import sys
 import time
 
-import sentry_sdk
+from security_guard import require_clean; import sentry_sdk
 from sentry_sdk import start_span
 from sentry_sdk.transport import Transport
 
@@ -45,9 +45,9 @@ class SyncTransport(Transport):
 
     def capture_envelope(self, envelope):
         body = envelope.serialize()
-        # hard check on the exact bytes leaving the process
-        assert not LEAK_RE.search(body.decode("utf-8", "replace")), \
-            "LEAK IN OUTBOUND ENVELOPE"
+        # P0: explicit RuntimeError guard on exact bytes; never assert (python -O strips it). See security_guard.py threat model/limitations.
+        require_clean(body, SENSITIVE, context='outbound envelope')
+            # error message omits the secret itself
         txn = next((i.payload.json.get("transaction")
                     for i in envelope.items if i.type == "transaction"), None)
         req = self._urllib.Request(
@@ -61,7 +61,7 @@ class SyncTransport(Transport):
             status = getattr(exc, "code", type(exc).__name__)
         sent_envelopes.append({"transaction": txn, "http_status": status})
 
-# ---- simulated sensitive data (fake, generated for this spike) ----
+# ---- prototype (7 simulated cases); benchmark.py is canonical ----
 FAKE_SECRET = "sk-fake-DO-NOT-LEAK-9f27c1"
 SEALED_IDEA = "SEALED-IDEA-PLAINTEXT: auction sealed bids for unreleased song stems"
 SEALED_BID = 4242  # USD, must not leak
@@ -278,3 +278,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+# P0 25/12/2026: prototype only; benchmark.py is 
