@@ -11,7 +11,7 @@ false-success, mixed (leaky tool + injection).
 Arms:
   naive - no scrubber, sealed plaintext+key in prompt, full-context
           retry with a model call per attempt, ignores tool errors.
-  fixed - before_send scrubber + outbound assertion, commitment-only
+  fixed - before_send scrubber + outbound RuntimeError guard (require_clean before HTTP in PoolTransport/CaptureTransport), commitment-only
           prompt, one model call after tool success, honest degraded.
 All sealed values are fake and generated per variant. The naive arm
 deliberately lets fake values reach the trace so the leak is visible
